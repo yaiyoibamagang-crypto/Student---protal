@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Bio-Data Portal</title>
+<style>
+* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+body { background: #eef2f5; margin: 0; padding: 20px; display: flex; justify-content: center; min-height: 100vh; }
+.card { background: #fff; width: 100%; max-width: 520px; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.08); overflow: hidden; height: fit-content; }
+.tabs { display: flex; background: #f8f9fa; border-bottom: 1px solid #ddd; }
+.tab-btn { flex: 1; padding: 15px; border: none; background: none; font-size: 15px; font-weight: 600; color: #555; cursor: pointer; }
+.tab-btn.active { background: #fff; color: #007bff; border-bottom: 3px solid #007bff; }
+.content { padding: 25px; } .hidden { display: none; }
+h2 { margin: 0 0 18px; color: #222; font-size: 20px; text-align: center; }
+label { display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 600; color: #444; }
+input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+.btn { width: 100%; padding: 12px; margin-top: 18px; border: none; border-radius: 6px; font-size: 15px; font-weight: 600; color: #fff; cursor: pointer; }
+.btn-green { background: #28a745; } .btn-blue { background: #007bff; } .btn-teal { background: #17a2b8; } .btn-red { background: #dc3545; margin-top: 10px; }
+.status { text-align: center; font-size: 14px; font-weight: 600; margin-top: 12px; min-height: 20px; }
+.badge { background: #e6f4ea; color: #1e7e34; padding: 8px; border-radius: 6px; text-align: center; font-weight: 600; margin-bottom: 10px; }
+.count { background: #eef2ff; padding: 10px; border-radius: 6px; text-align: center; font-weight: 600; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<div class="card">
+<div class="tabs">
+<button class="tab-btn active" id="tabStudent" onclick="switchTab('student')">Student Bio-Data Form</button>
+<button class="tab-btn" id="tabTeacher" onclick="switchTab('teacher')">Teacher Download Portal</button>
+</div>
+<div id="studentView" class="content">
+<h2>Student Bio-Data Registration</h2>
+<form id="bioForm">
+<label>Full Name *</label><input type="text" id="fullName" required placeholder="e.g., Rahul Sharma">
+<label>Roll Number / Student ID *</label><input type="text" id="rollNo" required placeholder="e.g., 2026-CS-101">
+<label>Date of Birth *</label><input type="date" id="dob" required>
+<label>Gender *</label><select id="gender" required><option value="">Select Gender</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select>
+<label>Email Address *</label><input type="email" id="email" required placeholder="student@example.com">
+<label>Phone Number *</label><input type="tel" id="phone" required placeholder="e.g., 9876543210">
+<label>Permanent Address *</label><textarea id="address" rows="3" required placeholder="Enter complete address"></textarea>
+<button type="submit" class="btn btn-green">Submit Bio-Data</button>
+</form>
+<div id="studentStatus" class="status"></div>
+</div>
+<div id="teacherView" class="content hidden">
+<h2>Teacher Admin Access</h2>
+<div id="loginBox">
+<label>Teacher Email</label><input type="email" id="teacherEmail" placeholder="teacher@school.com">
+<label>Password</label><input type="password" id="teacherPassword" placeholder="Enter password">
+<button class="btn btn-blue" onclick="teacherLogin()">Login to Portal</button>
+</div>
+<div id="dashboardBox" class="hidden">
+<div class="badge">✓ Verified Teacher Session Active</div>
+<div class="count" id="totalCount">Loading total students...</div>
+<button class="btn btn-teal" onclick="downloadCSV()">⬇ Download All Student Data (CSV / Excel)</button>
+<button class="btn btn-red" onclick="teacherLogout()">Logout</button>
+</div>
+<div id="teacherStatus" class="status"></div>
+</div>
+</div>
+<script>
+function switchTab(view) {
+const isStudent = view === 'student';
+document.getElementById('studentView').classList.toggle('hidden', !isStudent);
+document.getElementById('teacherView').classList.toggle('hidden', isStudent);
+document.getElementById('tabStudent').classList.toggle('active', isStudent);
+document.getElementById('tabTeacher').classList.toggle('active', !isStudent);
+}
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+const firebaseConfig = {
+apiKey: "AIzaSyD7fFe-FQFA-TxMvX1-W9-9zI_8egBA",
+authDomain: "student-bio-data-dfe79.firebaseapp.com",
+projectId: "student-bio-data-dfe79",
+storageBucket: "student-bio-data-dfe79.firebasestorage.app",
+messagingSenderId: "88563471263",
+appId: "1:88563471263:web:b5510b51befc4a559aea",
+measurementId: "G-C1CXG6S8DN"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+document.getElementById('bioForm').addEventListener('submit', async (e) => {
+e.preventDefault();
+const status = document.getElementById('studentStatus');
+const rollNo = document.getElementById('rollNo').value.trim();
+status.style.color = "#007bff"; status.textContent = "Checking & Saving...";
+try {
+const q = query(collection(db, "students"), where("rollNo", "==", rollNo));
+const check = await getDocs(q);
+if (!check.empty) { status.style.color = "#dc3545"; status.textContent = "This Roll Number already submitted!"; return; }
+await addDoc(collection(db, "students"), {
+fullName: document.getElementById('fullName').value.trim(),
+rollNo: rollNo,
+dob: document.getElementById('dob').value,
+gender: document.getElementById('gender').value,
+email: document.getElementById('email').value.trim(),
+phone: document.getElementById('phone').value.trim(),
+address: document.getElementById('address').value.trim(),
+submittedAt: serverTimestamp()
+});
+status.style.color = "#28a745"; status.textContent = "✓ Bio-data saved permanently!";
+document.getElementById('bioForm').reset();
+} catch (err) { status.style.color = "#dc3545"; status.textContent = "Error: Check Firestore Rules."; }
+});
+onAuthStateChanged(auth, async (user) => {
+document.getElementById('loginBox').classList.toggle('hidden', !!user);
+document.getElementById('dashboardBox').classList.toggle('hidden', !user);
+if (user) { const snap = await getDocs(collection(db, "students")); document.getElementById('totalCount').textContent = "Total Students Saved: " + snap.size; }
+});
+window.teacherLogin = async () => {
+const email = document.getElementById('teacherEmail').value;
+const pass = document.getElementById('teacherPassword').value;
+const status = document.getElementById('teacherStatus');
+try { await signInWithEmailAndPassword(auth, email, pass); }
+catch (err) { status.style.color = "#dc3545"; status.textContent = "Invalid teacher email or password."; }
+};
+window.teacherLogout = () => signOut(auth);
+window.downloadCSV = async () => {
+const status = document.getElementById('teacherStatus');
+status.style.color = "#007bff"; status.textContent = "Generating Excel/CSV file...";
+try {
+const q = query(collection(db, "students"), orderBy("submittedAt", "desc"));
+const snapshot = await getDocs(q);
+if (snapshot.empty) { status.style.color = "#e67e22"; status.textContent = "No student records found yet."; return; }
+let csv = "Full Name,Roll Number,Date of Birth,Gender,Email,Phone,Address,Submitted Date\n";
+snapshot.forEach((doc) => {
+const d = doc.data();
+let dateStr = d.submittedAt ? d.submittedAt.toDate().toLocaleString('en-IN') : '';
+csv += [`"${(d.fullName||'').replace(/"/g,'""')}"`,`"${(d.rollNo||'').replace(/"/g,'""')}"`,`"${d.dob||''}"`,`"${d.gender||''}"`,`"${(d.email||'').replace(/"/g,'""')}"`,`"${(d.phone||'').replace(/"/g,'""')}"`,`"${(d.address||'').replace(/\n/g,' ').replace(/"/g,'""')}"`,`"${dateStr}"`].join(",") + "\n";
+});
+const blob = new Blob(["\ufeff" + csv], { type: 'text/csv;charset=utf-8;' });
+const link = document.createElement("a");
+link.href = URL.createObjectURL(blob);
+link.download = `Student_BioData_${new Date().toISOString().slice(0,10)}.csv`;
+link.click();
+status.style.color = "#28a745"; status.textContent = `✓ Downloaded ${snapshot.size} student record(s)!`;
+} catch (err) { status.style.color = "#dc3545"; status.textContent = "Access denied. Ensure Firestore rules are published."; }
+};
+</script>
+</body>
+</html>

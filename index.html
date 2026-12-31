@@ -1,89 +1,336 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Portal</title>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Student Profile - Class III/A</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#eef2ff;color:#222}
-header{background:#4f46e5;color:white;padding:20px;text-align:center}
-.container{max-width:900px;margin:auto;padding:20px}
-.card{background:white;padding:20px;margin:15px 0;border-radius:15px;box-shadow:0 4px 15px #0002}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
-.box{background:#e0e7ff;padding:20px;border-radius:12px;text-align:center}
-.box b{font-size:28px;color:#4338ca}
-input,button{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #ccc;font-size:16px}
-button{background:#4f46e5;color:white;border:none;cursor:pointer}
-table{width:100%;border-collapse:collapse}
-td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
-#dashboard{display:none}
-</style>
-</head>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap');
+*{box-sizing:border-box;font-family:'Baloo 2',Arial,sans-serif}
+body{margin:0;padding:74px 16px 20px;min-height:100vh;background:linear-gradient(120deg,#aee7ff,#fff3b0,#ffc7e3,#b8f1d4);background-size:300% 300%;animation:bg 12s ease infinite}
+@keyframes bg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.topbar{position:fixed;top:0;left:0;right:0;height:58px;background:rgba(255,255,255,.96);display:flex;align-items:center;gap:14px;padding:0 16px;box-shadow:0 3px 14px rgba(0,0,0,.14);z-index:20}
+.topbar b{font-size:20px;color:#123a8f}
+.menuBtn{border:0;background:#fff;font-size:26px;cursor:pointer;padding:4px 8px}
+.drawer{position:fixed;top:0;left:-300px;width:280px;max-width:84vw;height:100%;background:#fff;z-index:30;padding:20px;transition:.3s;box-shadow:5px 0 25px rgba(0,0,0,.2)}
+.drawer.open{left:0}.drawer h2{margin:0;color:#123a8f}
+.closeBtn{float:right;border:0;background:none;font-size:24px;cursor:pointer}
+.drawer button.item{width:100%;text-align:left;margin-top:16px;padding:16px;border:2px solid #d9e8ff;border-radius:14px;background:#fffdf5;font-size:16px;font-weight:bold;cursor:pointer}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
+.overlay.show{display:block}
+.card{max-width:780px;margin:auto;background:rgba(255,255,255,.96);border:4px solid #fff;border-radius:30px;padding:18px;box-shadow:0 18px 45px rgba(90,60,160,.28)}
+.header{background:linear-gradient(90deg,#ff7a59,#ffb340,#2ec4b6,#7b2ff7);color:#fff;border-radius:24px;padding:22px}
+.header h1{margin:0;font-size:29px}.header h2{margin:6px 0 2px;font-size:18px}.header p{margin:0;font-size:13px}
+form{padding:10px 14px}label{font-weight:bold;display:block;margin:18px 0 7px;color:#34495e}
+input,select,textarea{width:100%;padding:12px;border:2px solid #d9e8ff;border-radius:14px;background:#fffdf5;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#ff9f43;box-shadow:0 0 0 4px rgba(255,159,67,.22)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.session{max-width:340px}.dob{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dob input{width:72px;text-align:center}.dob input:nth-child(3){width:92px}
+.note{background:#e6f7ff;padding:9px 12px;border-radius:12px;font-size:13px}
+.sex{display:flex;gap:12px}.sex label{margin:0;font-weight:normal;border:2px solid #ffd6e8;background:#fff5fa;padding:10px 16px;border-radius:14px;display:flex;gap:8px}
+.sex input{width:auto}.reminder{background:#fff6cf;border:2px dashed #f0c94a;border-radius:16px;padding:16px;margin-top:26px;line-height:1.5}
+.submit{display:block;margin:26px auto 8px;border:0;color:#fff;font-weight:bold;padding:15px 34px;border-radius:999px;background:linear-gradient(90deg,#ff7a59,#ff4d8d);cursor:pointer;font-size:17px}
+#photo{border:2px dashed #2ec4b6;background:#eafffa;text-align:center}
+#photoPreview{display:none;width:110px;height:110px;object-fit:cover;border-radius:12px;margin-top:10px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:18px;z-index:40;overflow:auto}
+.box{background:#fff;border-radius:18px;padding:26px;width:100%;max-width:400px}
+.box.wide{max-width:620px}.box h2{text-align:center}
+.box button{width:100%;margin-top:14px;border:0;padding:12px;border-radius:10px;background:#123a8f;color:#fff;font-weight:bold;cursor:pointer}
+.success{font-size:60px;text-align:center}
+#teacherPage{display:none;max-width:1200px}
+.teacherSearch{margin-top:16px;background:#fff;padding:12px;border-radius:14px;border:2px solid #d9e8ff}
+.tableWrap{overflow:auto;margin-top:14px;border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:1300px;background:#fff}
+th,td{border:1px solid #ddd;padding:9px;text-align:left;font-size:13px;white-space:nowrap}
+th{background:#123a8f;color:#fff}tr:nth-child(even){background:#f2f7ff}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.actions button,.rowBtn{border:0;padding:10px 14px;border-radius:8px;color:#fff;font-weight:bold;cursor:pointer;background:#0a9b8e;margin:2px;font-size:12px}
+.actions .back{background:#555}.actions .delete{background:#d32f2f}.actions .allpdf{background:#7b2ff7}.actions .genroll{background:#ff7a59}
+.editBtn{background:#f59e0b}.pdfBtn{background:#d32f2f}.waBtn{background:#25d366}.viewBtn{background:#0096dc}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.header h1{font-size:22px}}
+</style></head>
 <body>
 
-<header>
-<h1>🎓 Student Portal</h1>
-<p>Welcome to your dashboard</p>
-</header>
-
-<div class="container">
-
-<div class="card" id="loginBox">
-<h2>Student Login</h2>
-<input id="name" placeholder="Enter your name">
-<input id="roll" placeholder="Enter roll number">
-<button onclick="login()">Login</button>
+<div class="topbar"><button class="menuBtn" onclick="openMenu()">☰</button><b>Student</b></div>
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+<div class="drawer" id="drawer">
+<button class="closeBtn" onclick="closeMenu()">×</button><h2>MENU</h2><hr>
+<button class="item" onclick="openStudentLogin()">🎓 Student Profile Login →</button>
+<button class="item" onclick="openTeacherLogin()">👩‍🏫 Teacher Login →</button>
 </div>
 
-<div id="dashboard">
-<div class="card">
-<h2 id="welcome"></h2>
-<p id="rollText"></p>
+<div class="card" id="formPage">
+<div class="header"><h1>📖 STUDENT PROFILE</h1><h2>CLASS - III/A</h2><p>SACRED HEART SCHOOL, YAIRIPOK LAIMANAI</p></div>
+<form id="studentForm">
+<label>Session</label>
+<select class="session" id="session"><option>2027-2028</option><option>2026-2027</option></select>
+<label>Student Name</label><input id="name" required placeholder="Student Name">
+<label>Date of Birth</label>
+<div class="dob">
+<input id="dd" placeholder="DD" maxlength="2" inputmode="numeric" required>
+<input id="mm" placeholder="MM" maxlength="2" inputmode="numeric" required>
+<input id="yyyy" placeholder="YYYY" maxlength="4" inputmode="numeric" required>
+<span>→</span><span class="note">ⓘ Date of Birth must match the Aadhaar card.</span>
+</div>
+<div class="grid2">
+<div><label>Father's Name</label><input id="father" placeholder="Father's Name"></div>
+<div><label>Mother's Name</label><input id="mother" placeholder="Mother's Name"></div>
+</div>
+<label>Address</label><textarea id="address" rows="3" placeholder="Address"></textarea>
+<div class="grid2">
+<div><label>Phone Number</label><input id="phone" type="tel" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit Phone Number" required></div>
+<div><label>Sex</label><div class="sex">
+<label><input type="radio" name="sex" value="Male" required> Male</label>
+<label><input type="radio" name="sex" value="Female"> Female</label>
+</div></div>
+</div>
+<label>Student Photo 📷</label><input id="photo" type="file" accept="image/*"><img id="photoPreview">
+<div class="grid2">
+<div><label>WhatsApp Number 🟢</label><input id="whatsapp" type="tel" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit WhatsApp Number"></div>
+<div><label>Aadhaar Number</label><input id="aadhaar" maxlength="12" pattern="[0-9]{12}" inputmode="numeric" placeholder="12-digit Aadhaar Number" required></div>
+</div>
+<div class="reminder"><b>🔔 Reminder</b><br>Student Name, Father's Name, Mother's Name, Phone Number, Address, Aadhaar Number, and DOB must match the student's Aadhaar card.</div>
+<button class="submit" type="submit">SUBMIT YOUR DATA</button>
+</form>
 </div>
 
-<div class="grid">
-<div class="box"><b>92%</b><p>Attendance</p></div>
-<div class="box"><b>8.7</b><p>CGPA</p></div>
-<div class="box"><b>5</b><p>Subjects</p></div>
-<div class="box"><b>3</b><p>Notices</p></div>
-</div>
-
-<div class="card">
-<h2>📚 My Marks</h2>
-<table>
-<tr><th>Subject</th><th>Marks</th></tr>
-<tr><td>Mathematics</td><td>88</td></tr>
-<tr><td>English</td><td>91</td></tr>
-<tr><td>Science</td><td>85</td></tr>
-<tr><td>Computer</td><td>96</td></tr>
-<tr><td>Social Science</td><td>82</td></tr>
-</table>
-</div>
-
-<div class="card">
-<h2>📢 Notice</h2>
-<p>• Exam starts next Monday.</p>
-<p>• Submit your assignment before Friday.</p>
-<p>• Library timing: 9 AM – 4 PM.</p>
-<button onclick="logout()">Logout</button>
+<div class="card" id="teacherPage">
+<div class="header"><h1>👩‍🏫 STUDENT DATA</h1><h2>CLASS - III/A</h2><p id="total"></p></div>
+<div class="teacherSearch"><input id="teacherSearch" placeholder="🔍 Search by Name, Roll, Phone or Aadhaar"></div>
+<div class="tableWrap"><table id="dataTable"></table></div>
+<div class="actions">
+<button class="genroll" onclick="generateRoll()">🔤 Generate Roll (A-Z)</button>
+<button class="allpdf" onclick="downloadAllPDF()">⬇ Download All PDF (4/Page)</button>
+<button onclick="downloadHTML()">⬇ Download HTML Table</button>
+<button class="delete" onclick="deleteAll()">🗑 Delete All Data</button>
+<button class="back" onclick="back()">← Back</button>
 </div>
 </div>
 
-</div>
+<div class="modal" id="studentLoginModal"><div class="box">
+<h2>🎓 Student Profile Login</h2>
+<label>ENTER YOUR NAME</label><input id="loginName" placeholder="👤 Student Name">
+<label>PHONE NUMBER</label><input id="loginPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="📞 10-digit Phone Number">
+<button onclick="studentLogin()">🔍 Searching</button>
+<button style="background:#777" onclick="closeModal('studentLoginModal')">Cancel</button>
+<p id="studentError" style="color:red;text-align:center"></p>
+</div></div>
 
+<div class="modal" id="teacherLoginModal"><div class="box">
+<h2>👩‍🏫 Teacher Login</h2>
+<label>ENTER YOUR ID</label><input id="teacherId" placeholder="🪪 Teacher ID">
+<label>ENTER YOUR PASSWORD</label><input type="password" id="password" placeholder="🔒 Password">
+<button onclick="checkPassword()">Login</button>
+<button style="background:#777" onclick="closeModal('teacherLoginModal')">Cancel</button>
+<p id="error" style="color:red;text-align:center"></p>
+</div></div>
+
+<div class="modal" id="editModal"><div class="box wide">
+<h2>✏️ Edit Student Data</h2><div id="editFields"></div>
+<button onclick="saveEdit()">Save Changes</button>
+<button style="background:#777" onclick="closeModal('editModal')">Cancel</button>
+</div></div>
+
+<div class="modal" id="successModal"><div class="box">
+<div class="success">✅</div><h2>Submitted!</h2>
+<p style="text-align:center">Your data has been submitted successfully.</p>
+<button onclick="closeModal('successModal')">OK</button>
+</div></div>
+
+<div class="modal" id="viewModal"><div class="box wide">
+<div id="viewCard"></div>
+<button onclick="closeModal('viewModal')">Close</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-function login(){
-  let name=document.getElementById("name").value;
-  let roll=document.getElementById("roll").value;
-  if(name==""||roll==""){alert("Name amadi Roll Number hap-u");return;}
-  document.getElementById("loginBox").style.display="none";
-  document.getElementById("dashboard").style.display="block";
-  document.getElementById("welcome").innerText="Welcome, "+name+" 👋";
-  document.getElementById("rollText").innerText="Roll Number: "+roll;
-}
-function logout(){location.reload();}
-</script>
+const TEACHER_ID="teacher",TEACHER_PASSWORD="teacher123";
+const HEADS=["Session","Name","Roll","DOB","Father","Mother","Address","Phone","Sex","WhatsApp","Aadhaar"];
+const $=id=>document.getElementById(id);
+let editIndex=null,photoData="",editPhotoData="";
+const rawData=()=>JSON.parse(localStorage.getItem("students")||"[]");
+const normalize=(r,i)=>({_i:i,Session:r.Session||"",Name:r.Name||r.name||"",Roll:r.Roll||"",DOB:r.DOB||"",Father:r.Father||"",Mother:r.Mother||"",Address:r.Address||"",Phone:r.Phone||"",Sex:r.Sex||"",WhatsApp:r.WhatsApp||"",Aadhaar:r.Aadhaar||"",Photo:r.Photo||""});
+const getData=()=>rawData().map(normalize).sort((a,b)=>((parseInt(a.Roll)||9999)-(parseInt(b.Roll)||9999))||a.Name.toLowerCase().localeCompare(b.Name.toLowerCase()));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-</body>
-</html>
+function openMenu(){$("drawer").classList.add("open");$("overlay").classList.add("show");}
+function closeMenu(){$("drawer").classList.remove("open");$("overlay").classList.remove("show");}
+function closeModal(id){$(id).style.display="none";}
+function openStudentLogin(){closeMenu();$("studentLoginModal").style.display="flex";}
+function openTeacherLogin(){closeMenu();$("teacherLoginModal").style.display="flex";}
+
+function studentLogin(){
+const name=$("loginName").value.trim().toLowerCase(),phone=$("loginPhone").value.trim();
+const r=getData().find(x=>x.Name.trim().toLowerCase()===name&&(x.Phone===phone||x.WhatsApp===phone));
+if(!r){$("studentError").textContent="Data fangde. Ming amasung phone number chumbra yeng-u.";return;}
+$("studentError").textContent="";closeModal("studentLoginModal");showProfile(r,true);
+}
+
+function checkPassword(){
+if($("teacherId").value.trim()!==TEACHER_ID||$("password").value!==TEACHER_PASSWORD){$("error").textContent="Wrong ID or password!";return;}
+closeModal("teacherLoginModal");$("password").value="";$("error").textContent="";
+$("formPage").style.display="none";$("teacherPage").style.display="block";showTable();
+}
+$("teacherSearch").addEventListener("input",showTable);
+
+function processPhoto(file,callback){
+if(!file)return;
+const img=new Image();
+img.onload=()=>{
+const c=document.createElement("canvas");c.width=360;c.height=360;
+const ctx=c.getContext("2d"),s=Math.max(360/img.width,360/img.height);
+ctx.drawImage(img,(360-img.width*s)/2,(360-img.height*s)/2,img.width*s,img.height*s);
+callback(c.toDataURL("image/png"));
+};
+img.src=URL.createObjectURL(file);
+}
+$("photo").addEventListener("change",e=>processPhoto(e.target.files[0],data=>{
+photoData=data;$("photoPreview").src=data;$("photoPreview").style.display="block";
+}));
+
+$("studentForm").addEventListener("submit",e=>{
+e.preventDefault();
+const d=+$("dd").value,m=+$("mm").value,y=+$("yyyy").value,date=new Date(y,m-1,d);
+if($("yyyy").value.length!==4||date.getDate()!==d||date.getMonth()!==m-1||date.getFullYear()!==y)return alert("Enter a valid Date of Birth.");
+const data=rawData();
+if(data.map((r,i)=>normalize(r,i)).some(r=>r.Aadhaar===$("aadhaar").value))return alert("Satra asi hanna submit toukhrabani! Aadhaar mannare.");
+data.push({Session:$("session").value,Name:$("name").value.trim(),Roll:"",
+DOB:`${$("dd").value.padStart(2,"0")}-${$("mm").value.padStart(2,"0")}-${$("yyyy").value}`,
+Father:$("father").value,Mother:$("mother").value,Address:$("address").value,
+Phone:$("phone").value,Sex:document.querySelector('input[name="sex"]:checked').value,
+WhatsApp:$("whatsapp").value,Aadhaar:$("aadhaar").value,Photo:photoData});
+try{localStorage.setItem("students",JSON.stringify(data));}catch(err){return alert("Storage full oire.");}
+e.target.reset();photoData="";$("photoPreview").style.display="none";
+$("successModal").style.display="flex";
+});
+
+function generateRoll(){
+const data=rawData();
+if(!data.length)return alert("Data leite.");
+if(!confirm("Ming gi A-Z matung enna roll pithok-kadra?"))return;
+data.sort((a,b)=>(a.Name||"").toLowerCase().localeCompare((b.Name||"").toLowerCase()));
+data.forEach((r,i)=>r.Roll=i+1);
+localStorage.setItem("students",JSON.stringify(data));
+showTable();alert("Roll generate toure!");
+}
+
+function showProfile(r,maskAadhaar){
+const aadhaar=maskAadhaar?"XXXX XXXX "+String(r.Aadhaar).slice(-4):r.Aadhaar;
+const f=(l,v)=>`<div><div style="color:#999;font-size:12px">${l}:</div><b>${esc(v||"-")}</b></div>`;
+$("viewCard").innerHTML=`
+<div style="border:1px solid #ddd;border-radius:14px;padding:16px">
+<div style="display:flex;justify-content:space-between;gap:10px">
+<div><div style="color:#96be14;font-weight:bold;font-size:22px">${esc(r.Name)}</div><b>Roll Number: ${esc(r.Roll||"-")}</b></div>
+<div style="text-align:right"><b>Sacred Heart School</b><br><span style="color:#999">Yairipok Laimanai<br>Class III/A</span></div>
+</div>
+<hr style="border:1px solid #96be14">
+<div style="text-align:center;color:#96be14;font-weight:bold">${esc(r.Session)} - Student Profile</div>
+<hr style="border:1px solid #96be14">
+<div style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap">
+${r.Photo?`<img src="${r.Photo}" style="width:100px;height:100px;object-fit:cover;border-radius:10px">`:""}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-width:220px">
+${f("Class","III/A")}${f("Gender",r.Sex)}${f("Birth date",r.DOB)}${f("Address",r.Address)}
+${f("Father's name",r.Father)}${f("Aadhaar",aadhaar)}${f("Mother's name",r.Mother)}${f("Phone",r.Phone)}
+</div></div>
+<div style="text-align:center;margin-top:16px"><span style="background:#25d366;color:#fff;font-weight:bold;padding:9px 20px;border-radius:999px">☎ ${esc(r.WhatsApp||"-")}</span></div>
+</div>`;
+$("viewModal").style.display="flex";
+}
+function viewStudent(i){showProfile(normalize(rawData()[i],i),false);}
+
+function showTable(){
+const q=$("teacherSearch").value.trim().toLowerCase(),all=getData();
+const data=all.filter(r=>!q||[r.Name,r.Roll,r.Phone,r.WhatsApp,r.Aadhaar].join(" ").toLowerCase().includes(q));
+$("total").textContent=`Total Students: ${all.length} | Showing: ${data.length}`;
+if(!data.length){$("dataTable").innerHTML="<tr><td>Student fangde.</td></tr>";return;}
+$("dataTable").innerHTML="<tr><th>Sl. No.</th><th>Photo</th>"+HEADS.map(h=>`<th>${h}</th>`).join("")+"<th>Actions</th></tr>"+
+data.map((r,i)=>`<tr><td>${i+1}</td><td>${r.Photo?`<img src="${r.Photo}" style="width:44px;height:44px;object-fit:cover;border-radius:8px">`:"-"}</td>`+
+HEADS.map(h=>`<td>${esc(r[h])}</td>`).join("")+
+`<td><button class="rowBtn viewBtn" onclick="viewStudent(${r._i})">👁 View</button>
+<button class="rowBtn editBtn" onclick="editStudent(${r._i})">✏️ Edit</button>
+<button class="rowBtn pdfBtn" onclick="downloadPDF(${r._i})">⬇ PDF</button>
+<button class="rowBtn waBtn" onclick="shareWhatsAppPDF(${r._i})">WhatsApp</button></td></tr>`).join("");
+}
+
+function editStudent(i){
+editIndex=i;const r=normalize(rawData()[i],i);editPhotoData=r.Photo;
+$("editFields").innerHTML=`<img id="editPhotoPreview" src="${r.Photo||""}" style="width:100px;height:100px;object-fit:cover;border-radius:12px;${r.Photo?"":"display:none"}">
+<label>Change Photo 📷</label><input id="editPhoto" type="file" accept="image/*">`+
+HEADS.map(h=>`<label>${h}</label><input id="edit_${h}" value="${esc(r[h])}">`).join("");
+$("editModal").style.display="flex";
+$("editPhoto").addEventListener("change",e=>processPhoto(e.target.files[0],data=>{
+editPhotoData=data;$("editPhotoPreview").src=data;$("editPhotoPreview").style.display="block";
+}));
+}
+function saveEdit(){
+const data=rawData(),r={Photo:editPhotoData};
+HEADS.forEach(h=>r[h]=$("edit_"+h).value.trim());
+if(data.map((x,i)=>normalize(x,i)).some((x,i)=>i!==editIndex&&x.Aadhaar===r.Aadhaar))return alert("Aadhaar asi atoppa satra amaga mannare!");
+data[editIndex]=r;localStorage.setItem("students",JSON.stringify(data));
+closeModal("editModal");showTable();alert("Data updated!");
+}
+
+function drawCard(doc,r,x,y){
+const W=97,green=[150,190,20],grey=[150,150,150],dark=[40,45,55];
+doc.setFillColor(255,255,255);doc.setDrawColor(220,220,220);
+doc.roundedRect(x,y,W,138,3,3,"FD");
+doc.setTextColor(...green);doc.setFont("helvetica","bold");doc.setFontSize(12);
+doc.text(doc.splitTextToSize(String(r.Name||""),52)[0],x+4,y+8);
+doc.setTextColor(...dark);doc.setFontSize(9);doc.text("Roll Number: "+(r.Roll||"-"),x+4,y+12.5);
+doc.setFontSize(7);doc.text("Sacred Heart School",x+W-4,y+6,{align:"right"});
+doc.setFont("helvetica","normal");doc.setTextColor(...grey);doc.setFontSize(6.5);
+doc.text("Yairipok Laimanai",x+W-4,y+9.5,{align:"right"});
+doc.text("Class III/A",x+W-4,y+13,{align:"right"});
+doc.setDrawColor(...green);doc.line(x+4,y+16,x+W-4,y+16);
+doc.setTextColor(...green);doc.setFont("helvetica","bold");doc.setFontSize(8.5);
+doc.text((r.Session||"")+" - Student Profile",x+W/2,y+21,{align:"center"});
+doc.line(x+4,y+23,x+W-4,y+23);
+if(r.Photo)doc.addImage(r.Photo,"PNG",x+4,y+26,24,24);
+else{doc.setFillColor(240,245,230);doc.roundedRect(x+4,y+26,24,24,2,2,"F");}
+function field(label,value,fx,fy){
+doc.setTextColor(...grey);doc.setFont("helvetica","normal");doc.setFontSize(6.5);
+doc.text(label+":",fx,fy);
+doc.setTextColor(...dark);doc.setFont("helvetica","bold");doc.setFontSize(8);
+const lines=doc.splitTextToSize(String(value||"-"),30).slice(0,3);
+doc.text(lines,fx,fy+3.8);return fy+5+lines.length*3.4;
+}
+let ly=y+29,ry=y+29;
+ly=field("Class","III/A",x+31,ly);ly=field("Birth date",r.DOB,x+31,ly);
+ly=field("Father's name",r.Father,x+31,ly);ly=field("Mother's name",r.Mother,x+31,ly);
+ry=field("Gender",r.Sex,x+64,ry);ry=field("Address",r.Address,x+64,ry);
+ry=field("Aadhaar",r.Aadhaar,x+64,ry);ry=field("Phone",r.Phone,x+64,ry);
+const wy=Math.max(ly,ry)+4;
+doc.setFillColor(37,211,102);doc.roundedRect(x+18,wy,61,10,5,5,"F");
+doc.setTextColor(255,255,255);doc.setFontSize(9.5);
+doc.text(String(r.WhatsApp||"-"),x+48,wy+6.5,{align:"center"});
+}
+function makePDF(r){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});drawCard(doc,r,7,7);return doc;}
+function downloadPDF(i){const r=normalize(rawData()[i],i);makePDF(r).save(`${r.Name||"Student"}-Roll-${r.Roll||""}.pdf`);}
+function downloadAllPDF(){
+const data=getData();if(!data.length)return alert("Data leite.");
+const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"});
+const pos=[[7,7],[106,7],[7,152],[106,152]];
+data.forEach((r,i)=>{if(i&&i%4===0)doc.addPage();drawCard(doc,r,pos[i%4][0],pos[i%4][1]);});
+doc.save("Class-IIIA-All-Students.pdf");
+}
+function shareWhatsAppPDF(i){
+const r=normalize(rawData()[i],i);
+makePDF(r).save(`${r.Name||"Student"}-Roll-${r.Roll||""}.pdf`);
+const num=String(r.WhatsApp||r.Phone).replace(/\D/g,"").slice(-10);
+const text="Student Profile - Class III/A\n"+HEADS.map(h=>`${h}: ${r[h]}`).join("\n");
+setTimeout(()=>location.href=`whatsapp://send?phone=91${num}&text=${encodeURIComponent(text)}`,800);
+}
+function downloadHTML(){
+const data=getData();if(!data.length)return alert("No data.");
+const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:Arial}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:8px}th{background:#123a8f;color:#fff}</style></head><body>
+<h2>STUDENT DATA - CLASS III/A</h2><table><tr><th>Sl. No.</th>${HEADS.map(h=>`<th>${h}</th>`).join("")}</tr>
+${data.map((r,i)=>`<tr><td>${i+1}</td>${HEADS.map(h=>`<td>${esc(r[h])}</td>`).join("")}</tr>`).join("")}
+</table></body></html>`;
+const a=document.createElement("a");
+a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+a.download="Class-IIIA-Student-Data.html";a.click();
+}
+function deleteAll(){if(confirm("Delete all student data?")){localStorage.removeItem("students");showTable();}}
+function back(){$("teacherPage").style.display="none";$("formPage").style.display="block";}
+</script>
+</body></html>
